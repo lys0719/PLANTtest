@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>测测你是什么植物 · 治愈系人格测试</title>
+    <style>
+        :root {
+            --bg: #f7f5f0;
+            --card-bg: #ffffff;
+            --text: #4a4a4a;
+            --text-light: #7a7a7a;
+            --primary: #8aa98f;
+            --primary-light: #d4e2d7;
+            --accent: #c2a68d;
+            --border: #e5e0d8;
+            --shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+            --radius: 20px;
+            --font: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font);
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background-image: radial-gradient(circle at 20% 30%, #e8f0e9 0%, transparent 40%),
+                              radial-gradient(circle at 80% 70%, #f0e8df 0%, transparent 40%);
+        }
+
+        .app {
+            width: 100%;
+            max-width: 500px;
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 30px 24px;
+            position: relative;
+            overflow: hidden;
+            min-height: 600px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 视图切换 */
+        .view {
+            display: none;
+            flex-direction: column;
+            flex: 1;
+        }
+        .view.active {
+            display: flex;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 开始页 */
+        .start-page {
+            text-align: center;
+            align-items: center;
+            justify-content: center;
+        }
+        .logo-icon {
+            font-size: 56px;
+            margin-bottom: 16px;
+        }
+        .start-title {
+            font-size: 28px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 12px;
+        }
+        .start-sub {
+            font-size: 16px;
+            color: var(--text-light);
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        .btn {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 30px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(138, 169, 143, 0.3);
+            letter-spacing: 0.5px;
+        }
+        .btn:hover {
+            background: #7a9a7f;
+            transform: translateY(-2px);
+        }
+        .btn:active {
+            transform: translateY(0);
+        }
+        .btn-secondary {
+            background: transparent;
+            color: var(--primary);
+            border: 1.5px solid var(--primary);
+            box-shadow: none;
+        }
+        .btn-secondary:hover {
+            background: rgba(138, 169, 143, 0.1);
+        }
+
+        /* 测试页 */
+        .test-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        .progress-bar {
+            flex: 1;
+            height: 6px;
+            background: #eee;
+            border-radius: 3px;
+            margin: 0 12px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            border-radius: 3px;
+            transition: width 0.3s;
+        }
+        .question-number {
+            font-size: 14px;
+            color: var(--text-light);
+            white-space: nowrap;
+        }
+        .question-text {
+            font-size: 20px;
+            font-weight: 500;
+            line-height: 1.5;
+            margin-bottom: 28px;
+            min-height: 60px;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+        }
+        .option-btn {
+            background: #faf9f7;
+            border: 1.5px solid var(--border);
+            border-radius: 16px;
+            padding: 16px 18px;
+            font-size: 16px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text);
+            line-height: 1.4;
+            display: flex;
+            align-items: center;
+        }
+        .option-btn:hover {
+            border-color: var(--primary);
+            background: #f4f8f5;
+        }
+        .option-btn.selected {
+            border-color: var(--primary);
+            background: var(--primary-light);
+            font-weight: 500;
+        }
+        .option-letter {
+            display: inline-flex;
+            width: 28px;
+            height: 28px;
+            background: #eee;
+            border-radius: 50%;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-light);
+            flex-shrink: 0;
+        }
+        .option-btn.selected .option-letter {
+            background: var(--primary);
+            color: #fff;
+        }
+        .test-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 24px;
+        }
+        .nav-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-light);
+            font-size: 15px;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+        .nav-btn:hover {
+            background: #f0f0f0;
+        }
+        .nav-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        /* 结果页 */
+        .result-page {
+            text-align: center;
+        }
+        .result-badge {
+            font-size: 14px;
+            color: var(--primary);
+            background: var(--primary-light);
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            margin-bottom: 16px;
+        }
+        .plant-name {
+            font-size: 42px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+        .plant-combo {
+            font-size: 15px;
+            color: var(--text-light);
+            margin-bottom: 24px;
+        }
+        .result-card {
+            background: #faf9f7;
+            border-radius: 16px;
+            padding: 24px 20px;
+            text-align: left;
+            margin-bottom: 24px;
+        }
+        .result-section {
+            margin-bottom: 16px;
+        }
+        .result-section:last-child {
+            margin-bottom: 0;
+        }
+        .result-section h4 {
+            font-size: 15px;
+            color: var(--primary);
+            margin-bottom: 6px;
+        }
+        .result-section p {
+            font-size: 14px;
+            line-height: 1.7;
+            color: var(--text);
+        }
+        .share-poster {
+            background: #fff;
+            border-radius: 20px;
+            padding: 24px 20px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, #f8f6f1 0%, #eef3ee 100%);
+        }
+        .poster-plant {
+            font-size: 48px;
+            margin-bottom: 8px;
+        }
+        .poster-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+        .poster-sub {
+            font-size: 16px;
+            color: var(--text-light);
+            margin-bottom: 12px;
+        }
+        .poster-flower {
+            font-size: 13px;
+            color: var(--text-light);
+            font-style: italic;
+            margin-bottom: 12px;
+        }
+        .poster-tags {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+        }
+        .poster-tag {
+            background: rgba(255,255,255,0.7);
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            color: var(--text-light);
+            border: 1px solid var(--border);
+        }
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        /* 响应式 */
+        @media (max-width: 400px) {
+            .app {
+                padding: 20px 16px;
+            }
+            .plant-name {
+                font-size: 34px;
+            }
+            .question-text {
+                font-size: 18px;
+            }
+            .option-btn {
+                font-size: 14px;
+                padding: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app" id="app">
+        <!-- 开始页 -->
+        <div class="view start-page active" id="startView">
+            <div class="logo-icon">🌿</div>
+            <div class="start-title">测测你是什么植物</div>
+            <div class="start-sub">
+                15道题，找到你的植物人格<br>
+                治愈系 · 精准定位你的内在生长方式
+            </div>
+            <button class="btn" id="startBtn">开始测试</button>
+        </div>
+
+        <!-- 测试页 -->
+        <div class="view" id="testView">
+            <div class="test-header">
+                <span class="question-number" id="qNum">1 / 15</span>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 6.67%;"></div>
+                </div>
+            </div>
+            <div class="question-text" id="questionText"></div>
+            <div class="options" id="optionsContainer"></div>
+            <div class="test-nav">
+                <button class="nav-btn" id="prevBtn" disabled>← 上一题</button>
+                <button class="nav-btn" id="nextBtn">下一题 →</button>
+            </div>
+        </div>
+
+        <!-- 结果页 -->
+        <div class="view result-page" id="resultView">
+            <div class="result-badge" id="resultBadge">你的植物人格</div>
+            <div class="plant-name" id="plantName"></div>
+            <div class="plant-combo" id="plantCombo"></div>
+
+            <div class="result-card" id="resultCard">
+                <div class="result-section">
+                    <h4>🌱 性格描述</h4>
+                    <p id="personality"></p>
+                </div>
+                <div class="result-section">
+                    <h4>💐 花语</h4>
+                    <p id="flowerLanguage"></p>
+                </div>
+                <div class="result-section">
+                    <h4>🪴 养护建议</h4>
+                    <p id="careTips"></p>
+                </div>
+                <div class="result-section">
+                    <h4>👥 适合的朋友类型</h4>
+                    <p id="friendTypes"></p>
+                </div>
+            </div>
+
+            <div class="share-poster" id="sharePoster">
+                <div class="poster-plant" id="posterPlantEmoji"></div>
+                <div class="poster-title" id="posterTitle"></div>
+                <div class="poster-sub" id="posterSub"></div>
+                <div class="poster-flower" id="posterFlower"></div>
+                <div class="poster-tags" id="posterTags"></div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-secondary" id="retakeBtn">重新测试</button>
+                <button class="btn" id="shareBtn">保存分享海报</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== 数据定义 ====================
+        const questions = [
+            { text: "周末突然空出一整天，你更想？", options: ["约朋友出门，越热闹越好", "和一两好友见面，但不安排太多", "一个人待着，安静充电", "去自然里散步，不社交也行"] },
+            { text: "在陌生聚会中，你通常是？", options: ["主动认识新朋友，很快融入", "和熟悉的人聊天，偶尔加入话题", "待在角落观察，等人来找你", "觉得累，想早点离开"] },
+            { text: "你更喜欢哪种工作/学习环境？", options: ["开放热闹的咖啡厅", "有人陪伴但各做各的", "安静的图书馆角落", "自己的房间，完全独处"] },
+            { text: "如果可以选择，你更想住在？", options: ["市中心，楼下就是商圈", "热闹社区，方便社交", "安静的居民区，偶尔出门", "远离人群的山林或海边"] },
+            { text: "当你感到难过时，你更想？", options: ["立刻找朋友倾诉，需要很多安慰", "和信任的人说几句，但不需要太多", "自己消化，偶尔透露一点", "完全不想说，自己待着就好"] },
+            { text: "在亲密关系里，你更希望对方？", options: ["经常联系，给你很多回应", "每天有联系，但不用时刻黏着", "需要时出现，平时各自独立", "保持一定距离，给彼此空间"] },
+            { text: "你觉得自己对情绪的敏感度？", options: ["非常敏感，很容易共情", "比较敏感，但能控制", "不太敏感，比较理性", "很钝感，不太受影响"] },
+            { text: "朋友没回你消息，你的第一反应是？", options: ["有点焦虑，会反复看手机", "会想是不是自己说错了什么", "觉得对方可能在忙，继续等", "完全不在意，该干嘛干嘛"] },
+            { text: "遇到不喜欢的人或事，你的第一反应是？", options: ["直接拒绝，不浪费时间", "表面客气，但保持距离", "先忍一忍，再想办法脱身", "容易心软，不太会拒绝"] },
+            { text: "如果有人踩到你的底线，你会？", options: ["立刻明确表达不满", "用委婉但坚定的方式说出来", "生闷气，但不直接说", "算了，不想起冲突"] },
+            { text: "你觉得自己的人际边界感？", options: ["非常清晰，别人很难越界", "比较清晰，但偶尔会心软", "有点模糊，经常被人影响", "几乎没有边界，容易讨好别人"] },
+            { text: "别人向你借钱，但你不想借，你会？", options: ["直接说不借，理由简单", "委婉拒绝，说最近也不宽裕", "犹豫一下，最后可能还是借了", "不好意思拒绝，只好借出去"] },
+            { text: "面对一个长期目标，你更接近？", options: ["快速启动，边做边调整", "先做粗略计划，再行动", "想清楚再开始，但不会拖太久", "充分准备，按自己的节奏慢慢来"] },
+            { text: "你的生活节奏通常是？", options: ["安排得很满，喜欢高效", "比较充实，但会留休息时间", "不紧不慢，按需安排", "很慢，喜欢拖延和享受过程"] },
+            { text: "当计划被打乱时，你会？", options: ["很快找到新方案，继续前进", "有点烦躁，但能调整", "需要一点时间适应", "很抗拒，想回到原来的节奏"] }
+        ];
+
+        const plants = {
+            'E-W-T-F': {
+                name: '玫瑰',
+                emoji: '🌹',
+                combo: '向阳 · 喜湿 · 带刺 · 速生',
+                personality: '你像一朵带刺的玫瑰，热烈、真诚，也有明确的边界。你不怕表达爱，也不怕拒绝人。你的情绪来得快，去得也快，喜欢坦荡的关系。',
+                flower: '热烈的爱、真诚、也有保护自己的勇气。',
+                care: '你需要被认真对待。记得定期浇水，但别过度浇灌；多晒太阳，但偶尔也要允许自己待在阴凉处。你的刺是用来保护柔软，不是推开所有人。',
+                friends: '向日葵型（互相照亮）、薄荷型（轻松愉快）、多肉型（让你学会慢下来）。',
+                posterSub: '热烈生长，带刺温柔',
+                posterBg: 'linear-gradient(135deg, #fde8e8, #f5d0d0)'
+            },
+            'E-W-T-L': {
+                name: '绣球',
+                emoji: '🌸',
+                combo: '向阳 · 喜湿 · 带刺 · 慢生',
+                personality: '你像一团绣球，表面柔软丰盛，其实有自己坚定的节奏。你喜欢被关注，也需要情感回应，但你不急着盛开，而是慢慢铺满自己的颜色。',
+                flower: '圆满、希望、情感丰富但不失底线。',
+                care: '你适合半阴环境，别暴晒也别太暗。需要稳定浇水，但根部不能积水。你的“带刺”是内在原则，记得表达出来，不要默默承受。',
+                friends: '绿萝型（陪你安静生长）、百合型（理解你的细腻）、松树型（给你稳定感）。',
+                posterSub: '慢慢盛开，温柔有界',
+                posterBg: 'linear-gradient(135deg, #e8e0f0, #d5c8e8)'
+            },
+            'E-W-S-F': {
+                name: '向日葵',
+                emoji: '🌻',
+                combo: '向阳 · 喜湿 · 柔软 · 速生',
+                personality: '你像向日葵，永远追着光跑。你温暖、乐观、容易相信别人，也容易在关系里付出。你的情绪起伏明显，但恢复得也快。',
+                flower: '阳光、忠诚、热烈的希望。',
+                care: '你需要很多阳光和陪伴，别让自己长时间待在阴霾里。学会识别值得的人，不要对所有人都毫无保留。你的柔软很珍贵。',
+                friends: '薄荷型（陪你大笑）、百合型（给你温柔反馈）、蒲公英型（一起自由生长）。',
+                posterSub: '永远追光，永远热烈',
+                posterBg: 'linear-gradient(135deg, #fff3d6, #ffd98a)'
+            },
+            'E-W-S-L': {
+                name: '百合',
+                emoji: '🌷',
+                combo: '向阳 · 喜湿 · 柔软 · 慢生',
+                personality: '你像百合，干净、温和，有自己的清香。你不喜欢争抢，但有自己的节奏。你对情感有很高需求，却不轻易表露，习惯默默观察。',
+                flower: '纯洁、优雅、温柔而坚定。',
+                care: '你需要明亮但不过于强烈的关系，太多刺激会让你累。浇水要适量，保持根部湿润但不积水。允许自己慢慢来，你不需要急着证明什么。',
+                friends: '绣球型（互相理解情感需求）、松树型（给你安全感）、龟背竹型（陪你安静成长）。',
+                posterSub: '温柔生长，自有清香',
+                posterBg: 'linear-gradient(135deg, #f0f0e8, #e0e8e0)'
+            },
+            'E-D-T-F': {
+                name: '虎刺梅',
+                emoji: '🌺',
+                combo: '向阳 · 耐旱 · 带刺 · 速生',
+                personality: '你像虎刺梅，看似带刺，其实开花时格外鲜艳。你独立、直接、行动力强，不喜欢拖泥带水。你对情感需求不高，但一旦认定，就会很专一。',
+                flower: '倔强、独立、锋芒下的温柔。',
+                care: '你不需要频繁浇水，但要放在阳光充足的地方。你的刺是保护色，记得让信任的人看见你的花。偶尔依赖一下别人也没关系。',
+                friends: '仙人掌型（彼此尊重边界）、蒲公英型（一起冒险）、多肉型（让你慢下来）。',
+                posterSub: '带刺生长，也有花开',
+                posterBg: 'linear-gradient(135deg, #fde0d0, #f5b895)'
+            },
+            'E-D-T-L': {
+                name: '仙人掌',
+                emoji: '🌵',
+                combo: '向阳 · 耐旱 · 带刺 · 慢生',
+                personality: '你像仙人掌，外表坚硬，内心却储存了很多水分。你独立、慢热、边界感强，不轻易让人靠近。但熟悉之后，你也会开出意想不到的花。',
+                flower: '坚韧、独立、外刚内柔。',
+                care: '你适合放在阳光处，不需要太多关注。但偶尔也要浇水，别让自己一直硬撑。你的刺可以保护你，但别让它变成孤独的墙。',
+                friends: '芦荟型（同频的边界感）、空气凤梨型（给你轻盈陪伴）、虎刺梅型（互相欣赏锋芒）。',
+                posterSub: '沙漠里也能开出花',
+                posterBg: 'linear-gradient(135deg, #f5e8d8, #d9c8a8)'
+            },
+            'E-D-S-F': {
+                name: '蒲公英',
+                emoji: '🌼',
+                combo: '向阳 · 耐旱 · 柔软 · 速生',
+                personality: '你像蒲公英，自由、轻盈、适应力强。你不喜欢被束缚，情绪来得快去得也快。你对人柔软，但不会过度依赖，随时可以飘向新的方向。',
+                flower: '自由、随遇而安、轻盈的希望。',
+                care: '你不需要太多精心照料，但要记得偶尔停下来扎根。你的柔软不是没有方向，而是懂得顺势而为。给自己一点稳定感会更好。',
+                friends: '向日葵型（一起追光）、薄荷型（一起疯）、松树型（给你扎根的力量）。',
+                posterSub: '自由飘荡，随处生长',
+                posterBg: 'linear-gradient(135deg, #f0f8f0, #c8e0c8)'
+            },
+            'E-D-S-L': {
+                name: '松树',
+                emoji: '🌲',
+                combo: '向阳 · 耐旱 · 柔软 · 慢生',
+                personality: '你像松树，沉稳、安静、耐得住寂寞。你不喜欢频繁变化，对情感需求不高，但一旦建立关系，就非常长久。你的柔软藏在深处，需要时间才能看见。',
+                flower: '坚定、长寿、静默的温柔。',
+                care: '你不需要太多照顾，但需要足够的空间和阳光。偶尔给自己一些新鲜感，别让自己太过严肃。你的温柔很可靠，值得被看见。',
+                friends: '百合型（温柔互补）、龟背竹型（一起慢慢生长）、多肉型（安静陪伴）。',
+                posterSub: '在风里站成自己的样子',
+                posterBg: 'linear-gradient(135deg, #e0e8e0, #b8c8b8)'
+            },
+            'I-W-T-F': {
+                name: '野蔷薇',
+                emoji: '🌹',
+                combo: '向阴 · 喜湿 · 带刺 · 速生',
+                personality: '你像野蔷薇，喜欢安静生长，却有着不容忽视的锋芒。你情感丰富，但不轻易外露；你行动力强，却习惯在暗处发力。你的刺是保护，也是魅力。',
+                flower: '野性、坚韧、隐秘的热烈。',
+                care: '你喜欢半阴湿润的环境，别让自己长期暴晒。需要情感滋润，但别让潮湿变成内耗。你的刺要留给值得的人看。',
+                friends: '龟背竹型（懂你的安静）、玫瑰型（欣赏你的锋芒）、绿萝型（陪你柔软）。',
+                posterSub: '在暗处生长，也开自己的花',
+                posterBg: 'linear-gradient(135deg, #f0e0e8, #d8b8c8)'
+            },
+            'I-W-T-L': {
+                name: '枸骨',
+                emoji: '🍃',
+                combo: '向阴 · 喜湿 · 带刺 · 慢生',
+                personality: '你像枸骨，四季常青，安静却有尖锐的叶片。你慢热、谨慎、边界感强，不喜欢热闹，但内心丰富。你对亲近的人很柔软，对外人很防御。',
+                flower: '守护、坚韧、沉默的忠诚。',
+                care: '你适合阴凉湿润的环境，不需要太多阳光。但要定期浇水，别让情绪干涸。你的刺是底线，不是冷漠，偶尔可以让人靠近一点。',
+                friends: '苔藓型（同类安静）、芦荟型（理解你的边界）、松树型（给你稳定）。',
+                posterSub: '常青无声，刺护温柔',
+                posterBg: 'linear-gradient(135deg, #d8e0d0, #b0c0a0)'
+            },
+            'I-W-S-F': {
+                name: '绿萝',
+                emoji: '🌿',
+                combo: '向阴 · 喜湿 · 柔软 · 速生',
+                personality: '你像绿萝，好相处、适应力强，在哪里都能生长。你不太挑环境，对情感需求较高，但表达方式很柔和。你的成长速度很快，却不张扬。',
+                flower: '坚韧善良、守望幸福、随遇而安。',
+                care: '你适合室内半阴环境，需要定期浇水。你很容易照顾，但也要注意别让自己过度付出。偶尔修剪一下枯萎的叶子，给自己新的空间。',
+                friends: '薄荷型（一起轻松生长）、绣球型（互相滋养）、空气凤梨型（给你轻盈感）。',
+                posterSub: '温柔蔓延，自有力量',
+                posterBg: 'linear-gradient(135deg, #e0f0e0, #b0d0b0)'
+            },
+            'I-W-S-L': {
+                name: '龟背竹',
+                emoji: '🍀',
+                combo: '向阴 · 喜湿 · 柔软 · 慢生',
+                personality: '你像龟背竹，慢热、耐阴、后劲足。你不喜欢争抢，喜欢安静地待在自己的角落，但总能在自己的节奏里长成很大的样子。你对情感需求不高但渴望深度。',
+                flower: '健康长寿、安静生长、深沉的温柔。',
+                care: '你适合半阴环境，避免暴晒。浇水不用太频繁，但每次要浇透。你需要时间，别催促自己。你的慢不是落后，而是厚积薄发。',
+                friends: '百合型（温柔相伴）、松树型（彼此懂得）、野蔷薇型（带你看见锋芒）。',
+                posterSub: '慢热耐阴，后劲十足',
+                posterBg: 'linear-gradient(135deg, #d8e8d8, #a8c8a8)'
+            },
+            'I-D-T-F': {
+                name: '虎皮兰',
+                emoji: '🌾',
+                combo: '向阴 · 耐旱 · 带刺 · 速生',
+                personality: '你像虎皮兰，低调、独立、有锋利感。你不需要太多关注，也不喜欢被干涉。你的行动力很强，但往往在别人看不见的地方快速生长。边界感清晰，但内心也有柔软。',
+                flower: '坚定、独立、沉默的力量。',
+                care: '你适合室内散射光，浇水宁干勿湿。你不喜欢被过度打扰，但偶尔也要打开心扉。你的锋利可以保护自己，也可以成为风格。',
+                friends: '仙人掌型（同频独立）、芦荟型（互相尊重）、蒲公英型（给你自由感）。',
+                posterSub: '低调生长，暗自有光',
+                posterBg: 'linear-gradient(135deg, #e8e8d8, #c8c8a8)'
+            },
+            'I-D-T-L': {
+                name: '芦荟',
+                emoji: '🌵',
+                combo: '向阴 · 耐旱 · 带刺 · 慢生',
+                personality: '你像芦荟，低调、实用、外冷内润。你不需要太多关注，但内心储存着丰富的能量。你慢热、谨慎，边界清晰，一旦信任就会给予很多。',
+                flower: '治愈、守护、外刚内柔。',
+                care: '你适合放在半阴处，不需要频繁浇水。你的刺是保护色，但别忘了你也能治愈别人。偶尔表达自己的需要，别总是一个人扛。',
+                friends: '枸骨型（同类安静带刺）、多肉型（安静陪伴）、绿萝型（温柔治愈）。',
+                posterSub: '外有锋芒，内有治愈',
+                posterBg: 'linear-gradient(135deg, #e8f0e0, #c0d8b0)'
+            },
+            'I-D-S-F': {
+                name: '空气凤梨',
+                emoji: '🍃',
+                combo: '向阴 · 耐旱 · 柔软 · 速生',
+                personality: '你像空气凤梨，自由、轻盈、不按常理生长。你不需要土壤，也不太依赖别人，适应力极强。你对人柔软，但保持一定的疏离感，随时可以飘走。',
+                flower: '自由、无拘无束、轻盈的生命力。',
+                care: '你不需要传统浇水，但要经常喷水，保持空气湿润。你需要空间和新鲜感，别让自己被固定下来。偶尔扎根也没关系。',
+                friends: '蒲公英型（一起飘荡）、薄荷型（轻松愉快）、虎皮兰型（给你稳定感）。',
+                posterSub: '不需要土壤，也能活得漂亮',
+                posterBg: 'linear-gradient(135deg, #e0e8e8, #c0d0d0)'
+            },
+            'I-D-S-L': {
+                name: '多肉',
+                emoji: '🪴',
+                combo: '向阴 · 耐旱 · 柔软 · 慢生',
+                personality: '你像多肉，慢热、可爱、需要适度关心。你不喜欢太激烈的变化，对情感需求不高，但渴望被温柔对待。你的柔软让人想保护，但你也比看起来更坚韧。',
+                flower: '顽强、可爱、安静的生命力。',
+                care: '你适合放在明亮但不过晒的地方，浇水要少而透。你不喜欢被频繁打扰，但需要定期关注。你的慢生长很治愈，不需要和别人比较。',
+                friends: '芦荟型（安静陪伴）、龟背竹型（一起慢慢长）、百合型（给你温柔）。',
+                posterSub: '慢慢生长，可爱坚强',
+                posterBg: 'linear-gradient(135deg, #f0e8e0, #d8c8b8)'
+            }
+        };
+
+        // ==================== 状态管理 ====================
+        let currentQuestion = 0;
+        let answers = new Array(questions.length).fill(-1);
+        let resultKey = '';
+
+        // ==================== DOM 元素 ====================
+        const startView = document.getElementById('startView');
+        const testView = document.getElementById('testView');
+        const resultView = document.getElementById('resultView');
+        const startBtn = document.getElementById('startBtn');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const retakeBtn = document.getElementById('retakeBtn');
+        const shareBtn = document.getElementById('shareBtn');
+        const qNum = document.getElementById('qNum');
+        const progressFill = document.getElementById('progressFill');
+        const questionText = document.getElementById('questionText');
+        const optionsContainer = document.getElementById('optionsContainer');
+
+        // ==================== 视图切换 ====================
+        function showView(view) {
+            [startView, testView, resultView].forEach(v => v.classList.remove('active'));
+            view.classList.add('active');
+        }
+
+        // ==================== 渲染题目 ====================
+        function renderQuestion() {
+            const q = questions[currentQuestion];
+            qNum.textContent = `${currentQuestion + 1} / ${questions.length}`;
+            progressFill.style.width = `${((currentQuestion + 1) / questions.length) * 100}%`;
+            questionText.textContent = q.text;
+
+            const letters = ['A', 'B', 'C', 'D'];
+            optionsContainer.innerHTML = '';
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                if (answers[currentQuestion] === idx) {
+                    btn.classList.add('selected');
+                }
+                btn.innerHTML = `<span class="option-letter">${letters[idx]}</span>${opt}`;
+                btn.addEventListener('click', () => {
+                    answers[currentQuestion] = idx;
+                    renderQuestion();
+                    // 自动跳下一题（可选）
+                    // 这里不自动跳，让用户手动点击下一题
+                });
+                optionsContainer.appendChild(btn);
+            });
+
+            prevBtn.disabled = currentQuestion === 0;
+            if (currentQuestion === questions.length - 1) {
+                nextBtn.textContent = '查看结果 🌿';
+            } else {
+                nextBtn.textContent = '下一题 →';
+            }
+        }
+
+        // ==================== 计分逻辑 ====================
+        function calculateResult() {
+            // 每选项分数：A=3, B=2, C=1, D=0
+            const scoreMap = [3, 2, 1, 0];
+
+            // 维度分组
+            const energyQuestions = [0, 1, 2, 3];   // 第1-4题
+            const emotionQuestions = [4, 5, 6, 7];  // 第5-8题
+            const boundaryQuestions = [8, 9, 10, 11]; // 第9-12题
+            const paceQuestions = [12, 13, 14];     // 第13-15题
+
+            function sumScores(indices) {
+                let total = 0;
+                indices.forEach(i => {
+                    if (answers[i] !== -1) {
+                        total += scoreMap[answers[i]];
+                    }
+                });
+                return total;
+            }
+
+            const energyScore = sumScores(energyQuestions);
+            const emotionScore = sumScores(emotionQuestions);
+            const boundaryScore = sumScores(boundaryQuestions);
+            const paceScore = sumScores(paceQuestions);
+
+            const EorI = energyScore >= 6 ? 'E' : 'I';
+            const WorD = emotionScore >= 6 ? 'W' : 'D';
+            const TorS = boundaryScore >= 6 ? 'T' : 'S';
+            const ForL = paceScore >= 5 ? 'F' : 'L';
+
+            return `${EorI}-${WorD}-${TorS}-${ForL}`;
+        }
+
+        // ==================== 显示结果 ====================
+        function showResult() {
+            resultKey = calculateResult();
+            const plant = plants[resultKey];
+
+            document.getElementById('resultBadge').textContent = '你的植物人格';
+            document.getElementById('plantName').textContent = plant.name;
+            document.getElementById('plantCombo').textContent = plant.combo;
+
+            document.getElementById('personality').textContent = plant.personality;
+            document.getElementById('flowerLanguage').textContent = plant.flower;
+            document.getElementById('careTips').textContent = plant.care;
+            document.getElementById('friendTypes').textContent = plant.friends;
+
+            // 海报内容
+            document.getElementById('posterPlantEmoji').textContent = plant.emoji;
+            document.getElementById('posterTitle').textContent = `我是${plant.name}型人格`;
+            document.getElementById('posterSub').textContent = plant.posterSub;
+            document.getElementById('posterFlower').textContent = `花语：${plant.flower}`;
+            document.getElementById('posterTags').innerHTML = '';
+            plant.combo.split('·').forEach(tag => {
+                const span = document.createElement('span');
+                span.className = 'poster-tag';
+                span.textContent = tag.trim();
+                document.getElementById('posterTags').appendChild(span);
+            });
+            document.getElementById('sharePoster').style.background = plant.posterBg;
+
+            showView(resultView);
+        }
+
+        // ==================== 事件绑定 ====================
+        startBtn.addEventListener('click', () => {
+            currentQuestion = 0;
+            answers = new Array(questions.length).fill(-1);
+            renderQuestion();
+            showView(testView);
+        });
+
+        prevBtn.addEventListener('click', () => {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                renderQuestion();
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (currentQuestion < questions.length - 1) {
+                // 检查当前题是否已选
+                if (answers[currentQuestion] === -1) {
+                    alert('请选择一个选项再继续哦 🌱');
+                    return;
+                }
+                currentQuestion++;
+                renderQuestion();
+            } else {
+                // 最后一题
+                if (answers[currentQuestion] === -1) {
+                    alert('请选择一个选项再查看结果哦 🌿');
+                    return;
+                }
+                showResult();
+            }
+        });
+
+        retakeBtn.addEventListener('click', () => {
+            currentQuestion = 0;
+            answers = new Array(questions.length).fill(-1);
+            renderQuestion();
+            showView(testView);
+        });
+
+        shareBtn.addEventListener('click', () => {
+            // 分享按钮：提醒用户截图保存
+            alert('点击“确定”后，请使用截图工具保存海报图片 🌿\n（手机端可直接长按海报区域保存）');
+        });
+
+        // 键盘快捷键（可选）
+        document.addEventListener('keydown', (e) => {
+            if (!testView.classList.contains('active')) return;
+            if (e.key === 'ArrowLeft' && currentQuestion > 0) {
+                currentQuestion--;
+                renderQuestion();
+            } else if (e.key === 'ArrowRight' && currentQuestion < questions.length - 1) {
+                if (answers[currentQuestion] !== -1) {
+                    currentQuestion++;
+                    renderQuestion();
+                }
+            }
+        });
+
+        // 初始化：显示开始页
+        showView(startView);
+    </script>
+</body>
+</html>
